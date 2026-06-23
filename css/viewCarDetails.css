@@ -1,0 +1,154 @@
+.body {
+    font-family: Arial, sans-serif;
+    background-color: #121212;
+    margin: 0;
+    padding: 0;
+    color: #F7CFE1;
+    padding-top: 90px;
+}
+
+.card {
+    background-color: #1F1F1F;
+    padding: 20px;
+    margin: 0 auto;
+    max-width: 800px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.6);
+    color: #F7CFE1;
+}
+
+.flex-container {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 15px 20px;
+    align-items: center;
+}
+
+.label {
+    font-weight: bold;
+    font-size: 1rem;
+    color: #32CD32;
+    text-align: right;
+}
+
+.data {
+    font-size: 1rem;
+    color: #F7CFE1;
+    word-wrap: break-word;
+}
+
+.image-container img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    border: 2px solid #444;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
+}
+
+.rent-button {
+    display: block;
+    margin: 20px auto 0;
+    padding: 10px 20px;
+    background-color: #32CD32;
+    color: #121212;
+    border: none;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: rgba(0, 0, 0, 0.7);
+}
+
+.modal-content {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #1F1F1F;
+    padding: 20px;
+    border: 1px solid #444;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 500px;
+    color: #F7CFE1;
+}
+
+.close {
+    color: #F7CFE1;
+    float: right;
+    font-size: 1.5rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close:hover {
+    color: #FFD700;
+}
+
+.modal-content input,
+.modal-content button {
+    width: 100%;
+    margin: 10px 0;
+    padding: 10px;
+    border: 1px solid #444;
+    border-radius: 5px;
+    background: #121212;
+    color: #F7CFE1;
+}
+
+.modal-content button {
+    background-color: #32CD32;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.modal-content button:hover {
+    background-color: #28A428;
+}
+
+/* Modal Details Section (Car Model and Price) */
+.modal-details {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.modal-details p {
+    margin: 0;
+    font-size: 1rem;
+    color: #F7CFE1;
+}
+
+.modal-details span {
+    font-weight: bold;
+    color: #32CD32; /* Green color for the car model and price */
+}
+
+/* Modal Details Section (Car Model and Price) */
+.modal-details, .total-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.modal-details p, .total-info p {
+    margin: 0;
+    font-size: 1rem;
+    color: #F7CFE1;
+}
+
+.modal-details span, .total-info span {
+    font-weight: bold;
+    color: #32CD32; /* Green color for the car model, price, and total days */
+}

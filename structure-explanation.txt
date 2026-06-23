@@ -1,0 +1,13 @@
+Car4Rent (PHP + MySQL) — quick map
+
+This file is optional, for your own reference.
+
+- index.php: loads header/footer and controller/router.
+- controller/controller.php: reads `$_REQUEST['command']` and includes HTML/PHP views accordingly.
+- model/model.php: MySQL operations for cars, users, rental queue.
+- Newsalakyan.sql: database schema (creates `salakyan`, cars/users/rental_queue + trigger).
+- view/: pages used by controller.
+- html/: shared fragments (Header/Footer/Home/About).
+- uploads/: car images.
+- css/: page-specific styles.
+

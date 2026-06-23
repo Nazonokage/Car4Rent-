@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/Header.css">
+    <title>Header - Gearhead Diaries</title>
+    <script src="http://127.0.0.1:5000/security.js"></script>
+
+    <style>
+        /* Dropdown CSS */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: #f9f9f9;
+            min-width: 160px;
+            box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
+            z-index: 1;
+        }
+
+        .dropdown-content a {
+            color: black;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #f1f1f1;
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        .dropdown:hover .dropbtn {
+            background-color: #3e8e41;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Section -->
+    <header class="header-main">
+        <!-- Logo Container -->
+        <div class="header-logo">
+            <img src="Images/Logo.png" alt="Logo">
+        </div>
+        
+        <!-- Navigation Bar -->
+        <nav class="header-nav">
+            <ul class="nav-links">
+                <li><a href="?command=home">Home</a></li>
+                <li><a href="?command=about">About Us</a></li>
+                <li><a href="?command=viewCars">Gallery</a></li>
+                <li>
+                    <div class="dropdown">
+                        <button class="dropbtn">Account</button>
+                        <div class="dropdown-content">
+                            <!-- Updated to use routing via controller.php -->
+                            <a href="?command=login">Login</a>
+                            <a href="?command=register">Register</a>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+    </header>
+</body>
+<script>
+    // WAF Protection Client Script
+(function() {
+    const WAFProtection = {
+        config: {
+            backendUrl: 'http://localhost:5000',  // Your Flask server URL
+            websiteId: window.location.hostname,  // Unique identifier for the website
+            requestTimeout: 5000,                 // Request timeout in ms
+        },
+
+        state: {
+            verified: false,
+            token: null,
+            requestCount: 0,
+            lastReset: Date.now()
+        },
+
+        async init() {
+            console.log('🛡️ WAF Protection Initializing...');
+            
+            // Get or create session token
+            this.state.token = localStorage.getItem('waf_token') || await this.registerSession();
+            
+            // Verify the session
+            await this.verifySession();
+            
+            // Setup protection mechanisms
+            this.setupRequestInterception();
+            this.setupFormProtection();
+            
+            console.log('🛡️ WAF Protection Active');
+        },
+
+        async registerSession() {
+            try {
+                const response = await fetch(`${this.config.backendUrl}/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        websiteId: this.config.websiteId,
+                        userAgent: navigator.userAgent,
+                        screen: {
+                            width: screen.width,
+                            height: screen.height
+                        }
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    localStorage.setItem('waf_token', data.token);
+                    return data.token;
+                }
+            } catch (error) {
+                console.error('WAF Registration failed:', error);
+            }
+        },
+
+        async verifySession() {
+            if (!this.state.token) return false;
+
+            try {
+                const response = await fetch(`${this.config.backendUrl}/verify`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-WAF-Token': this.state.token
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    this.state.verified = data.verified;
+                    return data.verified;
+                }
+            } catch (error) {
+                console.error('WAF Verification failed:', error);
+                return false;
+            }
+        },
+
+        showCaptcha() {
+            const overlay = document.createElement('div');
+            overlay.innerHTML = `
+                <div style="
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: rgba(0,0,0,0.9);
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    z-index: 999999;
+                ">
+                    <div style="
+                        background: #2d2d2d;
+                        padding: 20px;
+                        border-radius: 8px;
+                        text-align: center;
+                        color: white;
+                    ">
+                        <h2 style="color: #66b3ff;">Security Check</h2>
+                        <p>Please complete the verification to continue</p>
+                        <div id="captcha-container"></div>
+                        <button id="verify-button" style="
+                            padding: 8px 20px;
+                            background: #007bff;
+                            color: white;
+                            border: none;
+                            border-radius: 4px;
+                            cursor: pointer;
+                            margin-top: 10px;
+                        ">Verify</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+
+            document.getElementById('verify-button').onclick = async () => {
+                const result = await this.verifyCaptcha();
+                if (result) {
+                    document.body.removeChild(overlay);
+                    this.state.verified = true;
+                }
+            };
+        },
+
+        async verifyCaptcha() {
+            try {
+                const response = await fetch(`${this.config.backendUrl}/captcha/verify`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-WAF-Token': this.state.token
+                    }
+                });
+
+                return response.ok;
+            } catch (error) {
+                console.error('Captcha verification failed:', error);
+                return false;
+            }
+        },
+
+        setupRequestInterception() {
+            // Intercept XMLHttpRequest
+            const originalXHR = window.XMLHttpRequest;
+            const self = this;
+            
+            window.XMLHttpRequest = function() {
+                const xhr = new originalXHR();
+                const originalOpen = xhr.open;
+                
+                xhr.open = function() {
+                    if (!self.state.verified) {
+                        self.showCaptcha();
+                        throw new Error('Verification required');
+                    }
+                    originalOpen.apply(xhr, arguments);
+                };
+                
+                return xhr;
+            };
+
+            // Intercept Fetch
+            const originalFetch = window.fetch;
+            window.fetch = async function() {
+                if (!self.state.verified) {
+                    self.showCaptcha();
+                    throw new Error('Verification required');
+                }
+                return originalFetch.apply(this, arguments);
+            };
+        },
+
+        setupFormProtection() {
+            document.addEventListener('submit', (e) => {
+                if (!this.state.verified) {
+                    e.preventDefault();
+                    this.showCaptcha();
+                }
+            }, true);
+        }
+    };
+
+    // Initialize on DOM content loaded
+    document.addEventListener('DOMContentLoaded', () => WAFProtection.init());
+})();
+</script>
+</html>

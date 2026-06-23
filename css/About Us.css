@@ -1,0 +1,91 @@
+        /* Global Reset and Theme */
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            font-family: Arial, sans-serif;
+            background-color: #121212; /* Dark theme background */
+            color: #F7CFE1;
+            overflow-x: hidden;
+        }
+
+        /* About Us Section */
+        .about-us {
+            margin-top: 90px; /* Offset for fixed header */
+            text-align: center;
+            padding: 40px 20px;
+            color: #F7CFE1;
+        }
+
+        .circle-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 30px;
+            background-color: #1F1F1F; /* Slightly lighter than body */
+            border-radius: 20px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.6); /* Softer shadow */
+            animation: fadeIn 1.5s ease;
+        }
+
+        .circle-container h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #32CD32; /* Green accent for header */
+        }
+
+        .US {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            border: 5px solid #32CD32; /* Green accent border */
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.6);
+        }
+
+        .US img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .about-text {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: #E0E0E0;
+            margin-top: 10px;
+        }
+
+        .about-text span {
+            color: #32CD32; /* Green highlight for names */
+            font-weight: bold;
+        }
+
+        /* Fade-in Animation */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .circle-container {
+                padding: 20px;
+            }
+
+            .about-text {
+                font-size: 1rem;
+            }
+
+            .US {
+                width: 120px;
+                height: 120px;
+            }
+        }

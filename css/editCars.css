@@ -1,0 +1,88 @@
+/* Hide file input field */
+input[type="file"] {
+    display: none;
+}
+
+/* General Body Styling */
+body {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+    background-color: #000000; /* Set the background to black */
+    font-family: Arial, sans-serif;
+    padding-top: 100px;
+    color: #F7CFE1; /* Light text color */
+}
+
+/* Table styling */
+table {
+    width: 100%;
+    background-color: #1F1F1F; /* Dark table background */
+    border-collapse: collapse;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Table data cell styling */
+td {
+    padding: 12px;
+    font-size: 14px;
+    color: #F7CFE1; /* Light text color */
+    vertical-align: middle;
+}
+
+/* Input and textarea styling */
+input[type="text"],
+textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #444; /* Dark borders */
+    border-radius: 5px;
+    font-size: 14px;
+    background-color: #333; /* Dark input background */
+    color: #F7CFE1; /* Light text color */
+}
+
+/* Styling for the file upload button */
+.custom-file-button {
+    border: 1px solid #444; /* Dark border */
+    display: inline-block;
+    padding: 10px 20px;
+    cursor: pointer;
+    background-color: #32CD32; /* Green button color */
+    color: white;
+    border-radius: 4px;
+}
+
+/* Styling for preview image */
+#previewImage {
+    display: block;
+    margin-top: 20px;
+    max-width: 300px;
+    height: auto;
+    border: 1px solid #444;
+    border-radius: 4px;
+    margin-left: auto;
+    margin-right: auto; /* Ensures image is centered */
+}
+
+/* Form submission and reset button styling */
+input[type="submit"],
+input[type="reset"] {
+    padding: 10px 20px;
+    border: none;
+    background-color: #32CD32; /* Green button color */
+    color: white;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+input[type="submit"]:hover,
+input[type="reset"]:hover {
+    background-color: #28a745; /* Darker green on hover */
+}
+
+/* Centering elements in the table */
+tr td[colspan="2"] {
+    text-align: center;
+}
