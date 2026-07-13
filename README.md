@@ -39,40 +39,71 @@ It provides:
 
 This application is implemented as a small "router + controller + model + views" setup — no framework, no autoloader, just `index.php` including everything it needs per request.
 
-### High-level diagram
+### Request lifecycle (top-level)
+
+Every request goes through the same pipeline before branching into client or admin logic:
+
+```mermaid
+flowchart LR
+    A([Browser]) --> B["index.php<br/>includes html/Header.html"]
+    B --> C["Controller::getWeb()<br/>reads $_REQUEST['command']"]
+    C --> D["Model<br/>mysqli + business logic"]
+    D --> E[("MySQL<br/>cars / users / rental_queue")]
+    E -->|AFTER UPDATE trigger| F["update_car_status<br/>flips car back to Available"]
+```
+
+### Client / public flow
 
 ```mermaid
 flowchart TD
-    U[Browser] -->|HTTP request to index.php| I[index.php]
-    I --> C["controller/controller.php - Controller::getWeb()"]
-    C --> M["model/model.php - Model (mysqli queries + business logic)"]
+    Start(["?command=..."]) --> Home["home / about<br/>include html/*.html"]
 
-    C -->|include| V1[HTML fragments in html/]
-    C -->|include| V2[Pages in view/]
+    Start --> Browse["viewCars / searchCars&keyword=.."]
+    Browse --> BrowseM["Model::getAvailableCarList()<br/>Model::searchCar()"]
+    BrowseM --> BrowseV["view/viewCars.php<br/>filter dropdown + car grid"]
 
-    subgraph Public_Client[Public / Client]
-      C --> R1[command=home / about]
-      C --> R2["command=viewCars, searchCars -> view/viewCars.php"]
-      C --> R3["command=viewCarDetails -> view/viewCarDetails.php"]
-      C --> R4["command=register -> view/register.php"]
-      C --> R5["command=login -> view/login.php"]
-      C --> R6["command=startRent -> insert into rental_queue"]
-      C --> R7["command=RentedCars -> view/RentedCars.php"]
-      R7 -->|POST cancelRental| C
-      R7 -->|POST extendRental| C
-    end
+    Start --> Details["viewCarDetails&ID=.."]
+    Details --> DetailsM["Model::getCarDetails()"]
+    DetailsM --> DetailsV["view/viewCarDetails.php<br/>'Rent This Car' modal"]
 
-    subgraph Admin_Panel[Admin]
-      C --> A1["command=login, admin check via view/Admin/account.json"]
-      C --> A2["command=adminPage -> view/Admin/mainPage.php"]
-      A2 -->|GET/POST actions| C
-      C -->|insertCarInitial / updateCarInitial / deleteCar| M
-      C -->|confirmRental / deleteRental / updateRental| M
-      C -->|updateUser / deleteUser| M
-    end
+    Start --> Register["register"]
+    Register --> RegisterM["Model::registerUser()"]
 
-    M --> DB[(MySQL: cars, users, rental_queue)]
-    DB -->|trigger| DBT["Trigger update_car_status - auto availability logic"]
+    Start --> Login["login (POST)"]
+    Login --> LoginM["Model::getUserByEmailAndPassword()"]
+    LoginM --> LoginS["set $_SESSION['userId']"]
+    LoginS --> LoginR["redirect -> RentedCars"]
+
+    Start --> Rent["startRent (POST)<br/>carId, startDate, endDate, email, password"]
+    Rent --> RentM["Model::addToRentalQueue()<br/>Status = 'Pending'"]
+    RentM --> RentS["set $_SESSION['userId']"]
+    RentS --> RentR["redirect -> RentedCars"]
+
+    Start --> Rented["RentedCars<br/>requires $_SESSION['userId']"]
+    Rented --> RentedM["Model::getRentedCarsByUserId()"]
+    RentedM --> RentedV["view/RentedCars.php"]
+    RentedV --> Cancel["POST cancelRental<br/>-> Model::cancelRental()"]
+    RentedV --> Extend["POST extendRental<br/>-> Model::updateRentalEndDateAndPricing()"]
+    RentedV --> Print["Print button<br/>-> js/Print.js + jsPDF"]
+```
+
+### Admin flow
+
+```mermaid
+flowchart TD
+    AStart(["?command=..."]) --> ALogin["login (POST)"]
+    ALogin --> ACheck["checkAdminLogin()<br/>reads view/Admin/account.json"]
+    ACheck -->|match| ASession["set $_SESSION['admin'] = true"]
+    ASession --> ARedirect["redirect -> adminPage"]
+    ACheck -->|no match| AClientLogin["falls through to normal client login check"]
+
+    AStart --> APage["adminPage<br/>requires $_SESSION['admin'] === true"]
+    APage --> APageM["Model::getRentalQueue()<br/>Model::getUserList()<br/>Model::getCarList()"]
+    APageM --> APageV["view/Admin/mainPage.php<br/>tabs: Rental Queue / Users / Cars"]
+
+    APageV --> ACars["insertCar / updateCar / deleteCar<br/>-> Model + image saved to uploads/"]
+    APageV --> AQueue["confirmRental / deleteRental / updateRental<br/>-> Model"]
+    APageV --> AUsers["updateUser / deleteUser<br/>-> Model, blocked if user has active rentals"]
 ```
 
 ### Detailed flow (what happens per feature)
